@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Суммативная работа по физике — 8 класс, 3 четверть</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #0a0f1e;
+    --bg3: #0d1428;
+    --panel: #0f1830;
+    --border: #1a2a50;
+    --neon: #00f5ff;
+    --neon2: #7b2fff;
+    --neon3: #ff2d78;
+    --neon-glow: 0 0 8px #00f5ff, 0 0 20px #00f5ff55, 0 0 40px #00f5ff22;
+    --neon2-glow: 0 0 8px #7b2fff, 0 0 20px #7b2fff55;
+    --neon3-glow: 0 0 8px #ff2d78, 0 0 20px #ff2d7855;
+    --text: #c8d8f0;
+    --text-dim: #5a7099;
+    --success: #00ff88;
+    --warn: #ffaa00;
+    --timer-crit: #ff2d78;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 40% at 20% 10%, #0d1f4422 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 80% 90%, #1a0a3322 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanlines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,245,255,0.012) 2px,
+      rgba(0,245,255,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 760px;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; gap: 20px; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── HEADER ─── */
+  .logo {
+    text-align: center;
+    padding-bottom: 4px;
+  }
+  .logo-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--neon);
+    text-shadow: var(--neon-glow);
+    text-transform: uppercase;
+  }
+  .logo-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  /* ─── PANEL ─── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: 0.6;
+  }
+
+  /* ─── DISCLAIMER ─── */
+  .disclaimer-icon {
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .disclaimer-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    color: var(--warn);
+    text-shadow: 0 0 10px var(--warn);
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .disclaimer-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .disclaimer-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    padding: 10px 14px;
+    background: rgba(0,245,255,0.04);
+    border-left: 2px solid var(--neon);
+    border-radius: 0 6px 6px 0;
+  }
+  .disclaimer-list li .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ─── FORM ─── */
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .form-row label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  select {
+    background: #07111f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    padding: 12px 16px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    caret-color: var(--neon);
+    -webkit-caret-color: var(--neon);
+  }
+  input[type="text"]:focus,
+  select:focus {
+    border-color: var(--neon);
+    box-shadow: 0 0 0 2px rgba(0,245,255,0.15), var(--neon-glow);
+  }
+  select option { background: #07111f; }
+
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-transform: uppercase;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .btn-primary {
+    background: transparent;
+    border: 2px solid var(--neon);
+    color: var(--neon);
+    text-shadow: var(--neon-glow);
+    box-shadow: 0 0 10px rgba(0,245,255,0.2);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: rgba(0,245,255,0.1);
+    box-shadow: var(--neon-glow), inset 0 0 20px rgba(0,245,255,0.05);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none;
+    border-color: var(--border);
+    color: var(--text-dim);
+    text-shadow: none;
+  }
+  .btn-neon-active {
+    border-color: var(--neon) !important;
+    color: var(--neon) !important;
+    text-shadow: var(--neon-glow) !important;
+    box-shadow: var(--neon-glow), 0 0 30px rgba(0,245,255,0.15) !important;
+    background: rgba(0,245,255,0.08) !important;
+    opacity: 1 !important;
+  }
+
+  .btn-warn {
+    background: transparent;
+    border: 2px solid var(--neon3);
+    color: var(--neon3);
+    text-shadow: var(--neon3-glow);
+  }
+  .btn-warn:hover {
+    background: rgba(255,45,120,0.1);
+    box-shadow: var(--neon3-glow);
+  }
+
+  /* ─── QUIZ ─── */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .quiz-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .quiz-meta span { color: var(--neon); }
+
+  /* TIMER */
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .timer {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--neon);
+    text-shadow: var(--neon-glow);
+    min-width: 52px;
+    text-align: right;
+    transition: color 0.3s;
+  }
+  .timer.crit {
+    color: var(--timer-crit);
+    text-shadow: var(--neon3-glow);
+    animation: pulse 0.5s infinite alternate;
+  }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon2), var(--neon));
+    box-shadow: 0 0 8px var(--neon);
+    transition: width 0.4s ease;
+    border-radius: 2px;
+  }
+
+  /* QUESTION TYPE BADGE */
+  .q-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .q-type-theory {
+    background: rgba(123,47,255,0.15);
+    border: 1px solid var(--neon2);
+    color: var(--neon2);
+    text-shadow: var(--neon2-glow);
+  }
+  .q-type-calc {
+    background: rgba(0,245,255,0.1);
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    text-shadow: var(--neon-glow);
+  }
+
+  /* QUESTION TEXT */
+  .q-text {
+    font-size: clamp(14px, 2.5vw, 17px);
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.02);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .option:hover {
+    border-color: rgba(0,245,255,0.3);
+    background: rgba(0,245,255,0.04);
+  }
+  .option.selected {
+    border-color: var(--neon);
+    background: rgba(0,245,255,0.1);
+    box-shadow: 0 0 12px rgba(0,245,255,0.2), inset 0 0 20px rgba(0,245,255,0.05);
+  }
+  .option-letter {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    min-width: 22px;
+    padding-top: 1px;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  .option.selected .option-letter {
+    color: var(--neon);
+    text-shadow: var(--neon-glow);
+  }
+  .option-text { font-size: 14px; line-height: 1.5; color: var(--text); }
+
+  /* NUMBER INPUT */
+  .answer-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .answer-input {
+    background: #07111f !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    color: var(--text) !important;
+    font-family: 'Share Tech Mono', monospace !important;
+    font-size: 22px !important;
+    padding: 14px 20px !important;
+    width: 160px !important;
+    outline: none !important;
+    text-align: center !important;
+    transition: border-color 0.25s, box-shadow 0.25s !important;
+    caret-color: var(--neon) !important;
+    -webkit-caret-color: var(--neon) !important;
+    -moz-appearance: textfield !important;
+    appearance: textfield !important;
+  }
+  .answer-input::-webkit-outer-spin-button,
+  .answer-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .answer-input:focus {
+    border-color: var(--neon) !important;
+    box-shadow: 0 0 0 2px rgba(0,245,255,0.15), var(--neon-glow) !important;
+  }
+  .answer-input.has-value {
+    border-color: var(--neon) !important;
+    box-shadow: 0 0 0 2px rgba(0,245,255,0.15), var(--neon-glow) !important;
+  }
+  .answer-unit {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  /* ACTION ROW */
+  .action-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  /* ─── SECTION DIVIDER ─── */
+  .section-divider {
+    text-align: center;
+    padding: 32px 0 8px;
+  }
+  .section-divider-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon2), transparent);
+    margin-bottom: 16px;
+  }
+  .section-divider-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    color: var(--neon2);
+    text-shadow: var(--neon2-glow);
+    letter-spacing: 3px;
+  }
+
+  /* ─── RESULTS ─── */
+  .result-header {
+    text-align: center;
+  }
+  .result-score-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 20px 0;
+  }
+  .result-score {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(48px, 10vw, 72px);
+    font-weight: 900;
+    color: var(--neon);
+    text-shadow: var(--neon-glow);
+    line-height: 1;
+  }
+  .result-score-max {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    color: var(--text-dim);
+  }
+  .result-grade {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 8px;
+    letter-spacing: 2px;
+  }
+  .grade-5 { color: var(--success); text-shadow: 0 0 12px var(--success); }
+  .grade-4 { color: var(--neon); text-shadow: var(--neon-glow); }
+  .grade-3 { color: var(--warn); text-shadow: 0 0 12px var(--warn); }
+  .grade-2 { color: var(--neon3); text-shadow: var(--neon3-glow); }
+
+  .result-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .result-detail-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .result-detail-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .result-detail-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ANTICHEAT OVERLAY */
+  #anticheat-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,8,16,0.97);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    text-align: center;
+    padding: 40px;
+  }
+  #anticheat-overlay.show { display: flex; }
+  .anticheat-icon { font-size: 64px; }
+  .anticheat-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 24px;
+    color: var(--neon3);
+    text-shadow: var(--neon3-glow);
+    letter-spacing: 3px;
+  }
+  .anticheat-msg { font-size: 15px; color: var(--text-dim); max-width: 440px; line-height: 1.6; }
+
+  /* SENDING OVERLAY */
+  #sending-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,8,16,0.95);
+    z-index: 9000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  #sending-overlay.show { display: flex; }
+  .sending-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--neon);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    box-shadow: var(--neon-glow);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sending-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--neon);
+    letter-spacing: 2px;
+  }
+
+  /* ATTEMPT STATUS */
+  .attempt-status {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-top: 8px;
+  }
+  .attempt-ok { color: var(--success); background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.3); }
+  .attempt-err { color: var(--warn); background: rgba(255,170,0,0.08); border: 1px solid rgba(255,170,0,0.3); }
+
+  @media (max-width: 540px) {
+    .panel { padding: 20px 18px; }
+    .form-row-2 { grid-template-columns: 1fr; }
+    .result-detail-grid { grid-template-columns: 1fr; }
+    .timer { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ SCREEN: DISCLAIMER ═══ -->
+  <div id="screen-disclaimer" class="screen active">
+    <div class="logo">
+      <div class="logo-title">⚡ Физика</div>
+      <div class="logo-sub">СУММАТИВНАЯ РАБОТА · 8 КЛАСС · III ЧЕТВЕРТЬ</div>
+    </div>
+
+    <div class="panel">
+      <div class="disclaimer-icon">⚠️</div>
+      <div class="disclaimer-title">// ПРАВИЛА ТЕСТИРОВАНИЯ //</div>
+      <ul class="disclaimer-list">
+        <li><span class="icon">📋</span>Тест содержит <strong>25 вопросов</strong>: 10 теоретических (множественный выбор) и 15 расчётных (ввод числа).</li>
+        <li><span class="icon">⏱️</span>На каждый теоретический вопрос — <strong>1 минута</strong>, на расчётный — <strong>2 минуты</strong>. При истечении времени вопрос переходит автоматически.</li>
+        <li><span class="icon">🚫</span><strong>Античит:</strong> при сворачивании окна или переключении вкладки тест немедленно завершается как попытка.</li>
+        <li><span class="icon">🔢</span>В расчётных задачах вводите только целое число (без единиц).</li>
+        <li><span class="icon">↪️</span>Кнопка «Назад» отсутствует. Ответы после перехода не изменяются.</li>
+        <li><span class="icon">📡</span>Результаты автоматически отправляются учителю после завершения.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="form-row">
+        <label>Фамилия и Имя</label>
+        <input type="text" id="inp-name" placeholder="Введите фамилию и имя" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label>Класс</label>
+          <select id="inp-class">
+            <option value="8Г">8 Г</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Вариант</label>
+          <select id="inp-variant">
+            <option value="1">Вариант 1</option>
+            <option value="2">Вариант 2</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;">
+      <button class="btn btn-primary" id="btn-start" disabled onclick="startTest()">
+        ▶ НАЧАТЬ ТЕСТ
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: QUIZ ═══ -->
+  <div id="screen-quiz" class="screen">
+    <div class="logo">
+      <div class="logo-title">⚡ Физика</div>
+      <div class="logo-sub">СУММАТИВНАЯ РАБОТА · 8 КЛАСС · III ЧЕТВЕРТЬ</div>
+    </div>
+
+    <div class="panel">
+      <div class="quiz-header">
+        <div class="quiz-meta">Вопрос <span id="q-num">1</span> / <span id="q-total">25</span></div>
+        <div class="timer-wrap">
+          <div class="timer-label">ВРЕМЯ:</div>
+          <div class="timer" id="timer-display">01:00</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:4%"></div>
+      </div>
+      <div class="quiz-meta" style="font-size:11px; margin-top:4px;">
+        <span id="q-meta-info"></span>
+      </div>
+    </div>
+
+    <div class="panel" id="question-panel">
+      <div id="q-type-badge"></div>
+      <div class="q-text" id="q-text"></div>
+      <div id="q-body"></div>
+      <div class="action-row">
+        <button class="btn btn-primary" id="btn-next" disabled onclick="nextQuestion()">
+          ДАЛЕЕ ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: RESULT ═══ -->
+  <div id="screen-result" class="screen">
+    <div class="logo">
+      <div class="logo-title">⚡ Физика</div>
+      <div class="logo-sub">РЕЗУЛЬТАТЫ ТЕСТИРОВАНИЯ</div>
+    </div>
+
+    <div class="panel">
+      <div class="result-header">
+        <div class="result-score-wrap">
+          <div class="result-score" id="res-score">0</div>
+          <div class="result-score-max">из 25 баллов</div>
+          <div class="result-grade" id="res-grade"></div>
+        </div>
+      </div>
+      <div class="result-detail-grid">
+        <div class="result-detail-item">
+          <div class="result-detail-label">Ученик</div>
+          <div class="result-detail-value" id="res-name">—</div>
+        </div>
+        <div class="result-detail-item">
+          <div class="result-detail-label">Класс</div>
+          <div class="result-detail-value" id="res-class">—</div>
+        </div>
+        <div class="result-detail-item">
+          <div class="result-detail-label">Вариант</div>
+          <div class="result-detail-value" id="res-variant">—</div>
+        </div>
+        <div class="result-detail-item">
+          <div class="result-detail-label">Теория</div>
+          <div class="result-detail-value" id="res-theory">—</div>
+        </div>
+        <div class="result-detail-item">
+          <div class="result-detail-label">Расчётные</div>
+          <div class="result-detail-value" id="res-calc">—</div>
+        </div>
+        <div class="result-detail-item">
+          <div class="result-detail-label">Попытка отправлена</div>
+          <div class="result-detail-value" id="res-attempt">—</div>
+        </div>
+      </div>
+      <div id="attempt-status-msg"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Anticheat overlay -->
+<div id="anticheat-overlay">
+  <div class="anticheat-icon">🚫</div>
+  <div class="anticheat-title">НАРУШЕНИЕ!</div>
+  <div class="anticheat-msg">Вы покинули вкладку или свернули окно.<br>Тест завершён и результат отправлен учителю.</div>
+</div>
+
+<!-- Sending overlay -->
+<div id="sending-overlay">
+  <div class="sending-spinner"></div>
+  <div class="sending-text">ОТПРАВКА РЕЗУЛЬТАТОВ...</div>
+</div>
+
+<script>
+"use strict";
+
+// ══════════════════════════════════════════════════
+//  GOOGLE APPS SCRIPT ENDPOINT
+//  Замените URL после деплоя вашего скрипта
+// ══════════════════════════════════════════════════
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoLfeOBIUwTeH9OEsp6ccO7FIogPgidtl--DrRM2MV624BnjkBNm7y7h4wfu32pkjdPg/exec";
+
+// ══════════════════════════════════════════════════
+//  QUESTION DATABASE
+// ══════════════════════════════════════════════════
+const QUESTIONS_V1 = [
+  // ── 10 ТЕОРЕТИЧЕСКИХ ──
+  {
+    id: 1, type: "theory",
+    text: "Что является направленным движением заряженных частиц?",
+    options: [
+      "Тепловое движение молекул",
+      "Электрический ток",
+      "Диффузия",
+      "Броуновское движение"
+    ],
+    answer: 1
+  },
+  {
+    id: 2, type: "theory",
+    text: "Какое устройство преобразует химическую энергию в электрическую?",
+    options: [
+      "Реостат",
+      "Конденсатор",
+      "Гальванический элемент (аккумулятор)",
+      "Трансформатор"
+    ],
+    answer: 2
+  },
+  {
+    id: 3, type: "theory",
+    text: "Что показывает электрическое напряжение?",
+    options: [
+      "Количество заряда, прошедшего через проводник",
+      "Работу, совершённую при перемещении единичного положительного заряда",
+      "Скорость движения электронов",
+      "Сопротивление проводника"
+    ],
+    answer: 1
+  },
+  {
+    id: 4, type: "theory",
+    text: "Каков закон Ома для участка цепи?",
+    options: [
+      "I = U · R",
+      "U = I / R",
+      "I = U / R",
+      "R = U · I"
+    ],
+    answer: 2
+  },
+  {
+    id: 5, type: "theory",
+    text: "Что происходит с сопротивлением металлического проводника при увеличении температуры?",
+    options: [
+      "Уменьшается",
+      "Не изменяется",
+      "Сначала уменьшается, затем увеличивается",
+      "Увеличивается"
+    ],
+    answer: 3
+  },
+  {
+    id: 6, type: "theory",
+    text: "При последовательном соединении двух резисторов R₁ и R₂ общее сопротивление равно:",
+    options: [
+      "R₁ · R₂ / (R₁ + R₂)",
+      "R₁ + R₂",
+      "R₁ / R₂",
+      "1/R₁ + 1/R₂"
+    ],
+    answer: 1
+  },
+  {
+    id: 7, type: "theory",
+    text: "Тепловое действие тока описывается законом:",
+    options: [
+      "Фарадея",
+      "Ампера",
+      "Джоуля–Ленца",
+      "Кулона"
+    ],
+    answer: 2
+  },
+  {
+    id: 8, type: "theory",
+    text: "Явление исчезновения электрического сопротивления вещества при охлаждении до критической температуры называется:",
+    options: [
+      "Термоэлектрический эффект",
+      "Сверхпроводимость",
+      "Фотоэффект",
+      "Пьезоэффект"
+    ],
+    answer: 1
+  },
+  {
+    id: 9, type: "theory",
+    text: "Какое устройство используется для защиты электрических цепей от короткого замыкания?",
+    options: [
+      "Реостат",
+      "Амперметр",
+      "Плавкий предохранитель",
+      "Вольтметр"
+    ],
+    answer: 2
+  },
+  {
+    id: 10, type: "theory",
+    text: "Явление возникновения ЭДС в замкнутом контуре при изменении пронизывающего его магнитного потока называется:",
+    options: [
+      "Электролизом",
+      "Фотоэффектом",
+      "Магнитным резонансом",
+      "Электромагнитной индукцией"
+    ],
+    answer: 3
+  },
+
+  // ── 15 РАСЧЁТНЫХ ──
+  {
+    id: 11, type: "calc",
+    text: "Через проводник за время t = 4 с прошёл заряд q = 20 Кл. Чему равна сила тока (в А)?",
+    answer: 5,
+    unit: "А"
+  },
+  {
+    id: 12, type: "calc",
+    text: "На перемещение заряда q = 3 Кл была совершена работа A = 18 Дж. Чему равно напряжение (в В)?",
+    answer: 6,
+    unit: "В"
+  },
+  {
+    id: 13, type: "calc",
+    text: "Напряжение на участке цепи U = 24 В, сопротивление R = 6 Ом. Чему равна сила тока (в А)?",
+    answer: 4,
+    unit: "А"
+  },
+  {
+    id: 14, type: "calc",
+    text: "Проводник имеет длину l = 5 м и площадь поперечного сечения S = 1 мм² = 1·10⁻⁶ м². Удельное сопротивление материала ρ = 2·10⁻⁶ Ом·м. Чему равно сопротивление (в Ом)?",
+    answer: 10,
+    unit: "Ом"
+  },
+  {
+    id: 15, type: "calc",
+    text: "Два резистора R₁ = 8 Ом и R₂ = 4 Ом соединены последовательно. Чему равно общее сопротивление (в Ом)?",
+    answer: 12,
+    unit: "Ом"
+  },
+  {
+    id: 16, type: "calc",
+    text: "Два резистора R₁ = 6 Ом и R₂ = 3 Ом соединены параллельно. Чему равно общее сопротивление (в Ом)?",
+    answer: 2,
+    unit: "Ом"
+  },
+  {
+    id: 17, type: "calc",
+    text: "Электроприбор работает при напряжении U = 220 В и токе I = 2 А в течение t = 3 с. Чему равна работа тока (в Дж)?",
+    answer: 1320,
+    unit: "Дж"
+  },
+  {
+    id: 18, type: "calc",
+    text: "Электроприбор работает при напряжении U = 220 В и потребляет ток I = 5 А. Чему равна мощность (в Вт)?",
+    answer: 1100,
+    unit: "Вт"
+  },
+  {
+    id: 19, type: "calc",
+    text: "Через резистор R = 10 Ом течёт ток I = 3 А в течение t = 5 с. Чему равно выделяемое тепло по закону Джоуля–Ленца (в Дж)?",
+    answer: 450,
+    unit: "Дж"
+  },
+  {
+    id: 20, type: "calc",
+    text: "Начальное сопротивление проводника R₀ = 100 Ом при t₀ = 0°C. Температурный коэффициент α = 0,004 °C⁻¹. При нагреве до t = 100°C, чему равно сопротивление (в Ом)?",
+    answer: 140,
+    unit: "Ом"
+  },
+  {
+    id: 21, type: "calc",
+    text: "При электролизе через раствор тёк ток I = 2 А в течение t = 500 с. Электрохимический эквивалент k = 0,001 г/Кл. Чему равна масса (в г)?",
+    answer: 1,
+    unit: "г"
+  },
+  {
+    id: 22, type: "calc",
+    text: "Сила Ампера, действующая на проводник длиной l = 0,5 м с током I = 4 А в магнитном поле B = 2 Тл. Проводник перпендикулярен полю (sin90°=1). Чему равна сила (в Н)?",
+    answer: 4,
+    unit: "Н"
+  },
+  {
+    id: 23, type: "calc",
+    text: "Магнитный поток через контур площадью S = 0,2 м², при B = 5 Тл и α = 0° (cos0°=1). Чему равен магнитный поток (в Вб)?",
+    answer: 1,
+    unit: "Вб"
+  },
+  {
+    id: 24, type: "calc",
+    text: "Изменение потока ΔΦ = 6 Вб за Δt = 3 с. Чему равен модуль ЭДС индукции (в В)?",
+    answer: 2,
+    unit: "В"
+  },
+  {
+    id: 25, type: "calc",
+    text: "Резистор R = 5 Ом подключён к источнику U = 10 В. Ток I = U/R. Время работы t = 60 с. Чему равна мощность (в Вт)?",
+    answer: 20,
+    unit: "Вт"
+  }
+];
+
+const QUESTIONS_V2 = [
+  // ── 10 ТЕОРЕТИЧЕСКИХ ──
+  {
+    id: 1, type: "theory",
+    text: "Что является источником электрического поля вокруг заряженного тела?",
+    options: [
+      "Магнитное поле",
+      "Электрический заряд",
+      "Тепловое излучение",
+      "Гравитационное поле"
+    ],
+    answer: 1
+  },
+  {
+    id: 2, type: "theory",
+    text: "Что измеряет амперметр?",
+    options: [
+      "Электрическое сопротивление",
+      "Напряжение",
+      "Мощность",
+      "Силу тока"
+    ],
+    answer: 3
+  },
+  {
+    id: 3, type: "theory",
+    text: "Как включается вольтметр в электрическую цепь?",
+    options: [
+      "Последовательно с нагрузкой",
+      "Параллельно с нагрузкой",
+      "Вместо источника тока",
+      "В разрыв цепи"
+    ],
+    answer: 1
+  },
+  {
+    id: 4, type: "theory",
+    text: "Реостат используется для:",
+    options: [
+      "Измерения напряжения",
+      "Измерения тока",
+      "Регулировки силы тока в цепи",
+      "Хранения электрического заряда"
+    ],
+    answer: 2
+  },
+  {
+    id: 5, type: "theory",
+    text: "При параллельном соединении резисторов напряжение на каждом из них:",
+    options: [
+      "Равно нулю",
+      "Одинаково и равно напряжению источника",
+      "Распределяется обратно пропорционально сопротивлениям",
+      "Распределяется прямо пропорционально сопротивлениям"
+    ],
+    answer: 1
+  },
+  {
+    id: 6, type: "theory",
+    text: "Закон Фарадея для электролиза связывает массу выделившегося вещества с:",
+    options: [
+      "Напряжением и временем",
+      "Температурой раствора",
+      "Силой тока и временем",
+      "Концентрацией раствора"
+    ],
+    answer: 2
+  },
+  {
+    id: 7, type: "theory",
+    text: "Магнитное поле прямолинейного проводника с током имеет форму:",
+    options: [
+      "Прямых линий вдоль провода",
+      "Концентрических окружностей вокруг провода",
+      "Радиальных линий от провода",
+      "Параллельных плоскостей"
+    ],
+    answer: 1
+  },
+  {
+    id: 8, type: "theory",
+    text: "Устройство, преобразующее электрическую энергию в механическую, называется:",
+    options: [
+      "Генератор",
+      "Трансформатор",
+      "Электродвигатель",
+      "Конденсатор"
+    ],
+    answer: 2
+  },
+  {
+    id: 9, type: "theory",
+    text: "Что происходит при коротком замыкании в цепи?",
+    options: [
+      "Ток в цепи уменьшается до нуля",
+      "Напряжение резко возрастает",
+      "Сопротивление резко возрастает",
+      "Сила тока резко возрастает до опасных значений"
+    ],
+    answer: 3
+  },
+  {
+    id: 10, type: "theory",
+    text: "Единица измерения магнитного потока:",
+    options: [
+      "Ампер (А)",
+      "Тесла (Тл)",
+      "Вебер (Вб)",
+      "Генри (Гн)"
+    ],
+    answer: 2
+  },
+
+  // ── 15 РАСЧЁТНЫХ ──
+  {
+    id: 11, type: "calc",
+    text: "Через поперечное сечение проводника за t = 10 с прошёл заряд q = 50 Кл. Чему равна сила тока (в А)?",
+    answer: 5,
+    unit: "А"
+  },
+  {
+    id: 12, type: "calc",
+    text: "На перемещение заряда q = 5 Кл совершена работа A = 60 Дж. Чему равно напряжение (в В)?",
+    answer: 12,
+    unit: "В"
+  },
+  {
+    id: 13, type: "calc",
+    text: "Напряжение на резисторе U = 36 В, сила тока I = 4 А. Чему равно сопротивление (в Ом)?",
+    answer: 9,
+    unit: "Ом"
+  },
+  {
+    id: 14, type: "calc",
+    text: "Длина проводника l = 10 м, площадь S = 2·10⁻⁶ м², удельное сопротивление ρ = 4·10⁻⁷ Ом·м. Чему равно сопротивление (в Ом)?",
+    answer: 2,
+    unit: "Ом"
+  },
+  {
+    id: 15, type: "calc",
+    text: "Два резистора R₁ = 12 Ом и R₂ = 8 Ом соединены последовательно. Чему равно общее сопротивление (в Ом)?",
+    answer: 20,
+    unit: "Ом"
+  },
+  {
+    id: 16, type: "calc",
+    text: "Два резистора R₁ = 4 Ом и R₂ = 12 Ом соединены параллельно. Чему равно общее сопротивление (в Ом)?",
+    answer: 3,
+    unit: "Ом"
+  },
+  {
+    id: 17, type: "calc",
+    text: "Электродвигатель работает при U = 110 В, I = 10 А. Какова его мощность (в Вт)?",
+    answer: 1100,
+    unit: "Вт"
+  },
+  {
+    id: 18, type: "calc",
+    text: "Электрочайник мощностью P = 2000 Вт работал t = 3 с при напряжении U = 220 В. Ток I ≈ 9 А (округлить). Какова работа тока (в Дж)?",
+    answer: 6000,
+    unit: "Дж"
+  },
+  {
+    id: 19, type: "calc",
+    text: "Резистор R = 5 Ом, ток I = 4 А, время t = 10 с. Чему равно выделяемое тепло (в Дж)?",
+    answer: 800,
+    unit: "Дж"
+  },
+  {
+    id: 20, type: "calc",
+    text: "Сопротивление проводника R₀ = 50 Ом при t₀ = 0°C. α = 0,004 °C⁻¹. При t = 50°C. Чему равно сопротивление (в Ом)?",
+    answer: 60,
+    unit: "Ом"
+  },
+  {
+    id: 21, type: "calc",
+    text: "Электрохимический эквивалент меди k = 0,000329 г/Кл ≈ 3·10⁻⁴ г/Кл. Ток I = 5 А, время t = 200 с. Масса (в г), округлить до целого.",
+    answer: 0,
+    unit: "г"
+  },
+  {
+    id: 22, type: "calc",
+    text: "Проводник длиной l = 1 м с током I = 5 А помещён в магнитное поле B = 2 Тл перпендикулярно линиям поля. Чему равна сила (в Н)?",
+    answer: 10,
+    unit: "Н"
+  },
+  {
+    id: 23, type: "calc",
+    text: "Контур площадью S = 0,5 м² находится в поле B = 4 Тл при α = 0°. Чему равен магнитный поток (в Вб)?",
+    answer: 2,
+    unit: "Вб"
+  },
+  {
+    id: 24, type: "calc",
+    text: "Поток изменился на ΔΦ = 10 Вб за Δt = 5 с. Чему равен модуль ЭДС индукции (в В)?",
+    answer: 2,
+    unit: "В"
+  },
+  {
+    id: 25, type: "calc",
+    text: "Резистор R = 20 Ом подключён к U = 60 В. I = U/R. Чему равна мощность (в Вт)?",
+    answer: 180,
+    unit: "Вт"
+  }
+];
+
+// Fix Q21 V2: 0 should be replaced — let's give a proper easy value
+// k=0.001 г/Кл, I=2A, t=500s → m=1г (already in V1). Let me update V2 Q21 properly:
+QUESTIONS_V2[10].text = "При электролизе ток I = 5 А тёк t = 400 с. Электрохимический эквивалент k = 0,001 г/Кл. Масса выделившегося вещества (в г)?";
+QUESTIONS_V2[10].answer = 2;
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+let state = {
+  name: "", klass: "8Г", variant: 1,
+  questions: [],
+  currentIndex: 0,
+  answers: [],
+  timer: null,
+  timerSec: 0,
+  testActive: false,
+  anticheatFired: false,
+  attemptSent: false,
+  score: 0,
+  startTime: null
+};
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+document.getElementById('inp-name').addEventListener('input', function() {
+  document.getElementById('btn-start').disabled = this.value.trim().length < 3;
+});
+
+// Prevent cursor jump in text input
+document.getElementById('inp-name').addEventListener('keydown', function(e) {
+  // Allow natural cursor movement
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+    e.stopPropagation();
+  }
+});
+
+// ══════════════════════════════════════════════════
+//  ANTICHEAT
+// ══════════════════════════════════════════════════
+document.addEventListener('visibilitychange', function() {
+  if (state.testActive && document.hidden) {
+    triggerAnticheat();
+  }
+});
+
+window.addEventListener('blur', function() {
+  if (state.testActive) {
+    triggerAnticheat();
+  }
+});
+
+function triggerAnticheat() {
+  if (state.anticheatFired || !state.testActive) return;
+  state.anticheatFired = true;
+  state.testActive = false;
+  clearInterval(state.timer);
+  document.getElementById('anticheat-overlay').classList.add('show');
+  finalizeAndSend(true);
+}
+
+// ══════════════════════════════════════════════════
+//  START TEST
+// ══════════════════════════════════════════════════
+function startTest() {
+  state.name = document.getElementById('inp-name').value.trim();
+  state.klass = document.getElementById('inp-class').value;
+  state.variant = parseInt(document.getElementById('inp-variant').value);
+  state.questions = state.variant === 1 ? QUESTIONS_V1 : QUESTIONS_V2;
+  state.answers = new Array(state.questions.length).fill(null);
+  state.currentIndex = 0;
+  state.testActive = true;
+  state.anticheatFired = false;
+  state.attemptSent = false;
+  state.score = 0;
+  state.startTime = new Date();
+
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+//  RENDER QUESTION
+// ══════════════════════════════════════════════════
+function renderQuestion() {
+  const q = state.questions[state.currentIndex];
+  const idx = state.currentIndex;
+  const total = state.questions.length;
+
+  // Header
+  document.getElementById('q-num').textContent = idx + 1;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('q-meta-info').innerHTML =
+    `<span>${state.name}</span> · Класс <span>${state.klass}</span> · Вариант <span>${state.variant}</span>`;
+  document.getElementById('progress-bar').style.width = ((idx / total) * 100) + '%';
+
+  // Badge
+  const badge = document.getElementById('q-type-badge');
+  if (q.type === 'theory') {
+    badge.className = 'q-type-badge q-type-theory';
+    badge.innerHTML = '◈ ТЕОРИЯ';
+  } else {
+    badge.className = 'q-type-badge q-type-calc';
+    badge.innerHTML = '⚙ РАСЧЁТНАЯ ЗАДАЧА';
+  }
+
+  // Text
+  document.getElementById('q-text').textContent = q.text;
+
+  // Body
+  const body = document.getElementById('q-body');
+  body.innerHTML = '';
+
+  if (q.type === 'theory') {
+    const optDiv = document.createElement('div');
+    optDiv.className = 'options';
+    const letters = ['А', 'Б', 'В', 'Г'];
+    q.options.forEach((opt, i) => {
+      const el = document.createElement('div');
+      el.className = 'option' + (state.answers[idx] === i ? ' selected' : '');
+      el.innerHTML = `<span class="option-letter">${letters[i]}</span><span class="option-text">${opt}</span>`;
+      el.addEventListener('click', () => selectOption(i));
+      optDiv.appendChild(el);
+    });
+    body.appendChild(optDiv);
+  } else {
+    const wrap = document.createElement('div');
+    wrap.className = 'answer-input-wrap';
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.className = 'answer-input' + (state.answers[idx] !== null ? ' has-value' : '');
+    inp.placeholder = '?';
+    inp.autocomplete = 'off';
+    inp.id = 'calc-input';
+    if (state.answers[idx] !== null) inp.value = state.answers[idx];
+
+    // Prevent cursor jump
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+        e.stopPropagation();
+      }
+    });
+
+    inp.addEventListener('input', function() {
+      const val = this.value.trim();
+      if (val !== '') {
+        state.answers[idx] = parseInt(val, 10);
+        this.classList.add('has-value');
+        setBtnNext(true);
+      } else {
+        state.answers[idx] = null;
+        this.classList.remove('has-value');
+        setBtnNext(false);
+      }
+    });
+
+    const unitEl = document.createElement('div');
+    unitEl.className = 'answer-unit';
+    unitEl.textContent = q.unit || '';
+    wrap.appendChild(inp);
+    wrap.appendChild(unitEl);
+    body.appendChild(wrap);
+
+    // Auto-focus without scroll jump
+    requestAnimationFrame(() => {
+      if (inp) {
+        inp.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  // Next button
+  const hasAns = state.answers[idx] !== null;
+  setBtnNext(hasAns);
+
+  // Timer
+  startTimer(q.type === 'theory' ? 60 : 120);
+}
+
+function selectOption(i) {
+  const idx = state.currentIndex;
+  state.answers[idx] = i;
+  document.querySelectorAll('.option').forEach((el, j) => {
+    el.classList.toggle('selected', j === i);
+  });
+  setBtnNext(true);
+}
+
+function setBtnNext(enabled) {
+  const btn = document.getElementById('btn-next');
+  btn.disabled = !enabled;
+  if (enabled) {
+    btn.classList.add('btn-neon-active');
+  } else {
+    btn.classList.remove('btn-neon-active');
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════════
+function startTimer(sec) {
+  clearInterval(state.timer);
+  state.timerSec = sec;
+  updateTimerDisplay();
+  state.timer = setInterval(() => {
+    state.timerSec--;
+    updateTimerDisplay();
+    if (state.timerSec <= 0) {
+      clearInterval(state.timer);
+      autoNext();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.timerSec / 60);
+  const s = state.timerSec % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  el.classList.toggle('crit', state.timerSec <= 10);
+}
+
+function autoNext() {
+  // If no answer selected, keep null
+  nextQuestion();
+}
+
+// ══════════════════════════════════════════════════
+//  NEXT QUESTION
+// ══════════════════════════════════════════════════
+function nextQuestion() {
+  clearInterval(state.timer);
+  state.currentIndex++;
+  if (state.currentIndex >= state.questions.length) {
+    endTest();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  END TEST
+// ══════════════════════════════════════════════════
+function endTest() {
+  state.testActive = false;
+  clearInterval(state.timer);
+  computeScore();
+  finalizeAndSend(false);
+  showResults();
+}
+
+function computeScore() {
+  let sc = 0;
+  state.questions.forEach((q, i) => {
+    const ans = state.answers[i];
+    if (ans !== null && ans === q.answer) sc++;
+  });
+  state.score = sc;
+}
+
+function showResults() {
+  showScreen('screen-result');
+
+  const q = state.questions;
+  const theoryCorrect = q.slice(0, 10).filter((q_, i) => state.answers[i] === q_.answer).length;
+  const calcCorrect = q.slice(10).filter((q_, i) => state.answers[i + 10] === q_.answer).length;
+
+  document.getElementById('res-score').textContent = state.score;
+  document.getElementById('res-name').textContent = state.name;
+  document.getElementById('res-class').textContent = state.klass;
+  document.getElementById('res-variant').textContent = 'Вариант ' + state.variant;
+  document.getElementById('res-theory').textContent = theoryCorrect + ' / 10';
+  document.getElementById('res-calc').textContent = calcCorrect + ' / 15';
+  document.getElementById('res-attempt').textContent = new Date().toLocaleTimeString('ru-RU');
+
+  const pct = state.score / 25;
+  let grade, gradeClass;
+  if (pct >= 0.85) { grade = 'Оценка: 5'; gradeClass = 'grade-5'; }
+  else if (pct >= 0.65) { grade = 'Оценка: 4'; gradeClass = 'grade-4'; }
+  else if (pct >= 0.45) { grade = 'Оценка: 3'; gradeClass = 'grade-3'; }
+  else { grade = 'Оценка: 2'; gradeClass = 'grade-2'; }
+
+  const gradeEl = document.getElementById('res-grade');
+  gradeEl.textContent = grade;
+  gradeEl.className = 'result-grade ' + gradeClass;
+}
+
+// ══════════════════════════════════════════════════
+//  SEND RESULTS
+// ══════════════════════════════════════════════════
+async function finalizeAndSend(anticheat) {
+  if (state.attemptSent) return;
+  state.attemptSent = true;
+
+  if (!anticheat) computeScore();
+
+  const theoryCorrect = state.questions.slice(0, 10).filter((q, i) => state.answers[i] === q.answer).length;
+  const calcCorrect = state.questions.slice(10).filter((q, i) => state.answers[i + 10] === q.answer).length;
+
+  const payload = {
+    name: state.name,
+    klass: state.klass,
+    variant: state.variant,
+    score: state.score,
+    theoryScore: theoryCorrect,
+    calcScore: calcCorrect,
+    total: 25,
+    anticheat: anticheat,
+    timestamp: new Date().toISOString(),
+    answers: state.answers
+  };
+
+  document.getElementById('sending-overlay').classList.add('show');
+
+  try {
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    document.getElementById('sending-overlay').classList.remove('show');
+    const msgEl = document.getElementById('attempt-status-msg');
+    if (msgEl) {
+      msgEl.className = 'attempt-status attempt-ok';
+      msgEl.textContent = '✓ Результаты успешно отправлены учителю';
+    }
+  } catch (err) {
+    document.getElementById('sending-overlay').classList.remove('show');
+    const msgEl = document.getElementById('attempt-status-msg');
+    if (msgEl) {
+      msgEl.className = 'attempt-status attempt-err';
+      msgEl.textContent = '⚠ Ошибка отправки — обратитесь к учителю';
+    }
+  }
+}
+</script>
+</body>
+</html>
